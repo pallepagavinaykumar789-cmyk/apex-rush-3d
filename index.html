@@ -831,7 +831,7 @@
   <div class="hud-actions">
     <button class="icon-btn" id="btnDayNight" title="Toggle Sunset / Night">
       <svg id="iconSunMoon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      <span id="lblDayNight">DUSK</span>
+      <span id="lblDayNight">DAY</span>
     </button>
     <button class="icon-btn" id="btnCamera" title="Cycle Camera">
       <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -1343,16 +1343,16 @@
   renderer.toneMappingExposure = 1.18;
 
   const scene = new THREE.Scene();
-  const fogColorDay = new THREE.Color(0xf4b68c); // Warm Hyderabad golden-hour haze
-  const fogColorNight = new THREE.Color(0x090f24);
-  scene.fog = new THREE.FogExp2(fogColorDay.getHex(), 0.0029);
+  const fogColorDay = new THREE.Color(0xcbd5e1); // Crisp bright sunlit Asphalt 9 / Burnout haze
+  const fogColorNight = new THREE.Color(0x070d20);
+  scene.fog = new THREE.FogExp2(fogColorDay.getHex(), 0.0026);
 
   const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 680);
 
-  const hemiLight = new THREE.HemisphereLight(0xffe1b8, 0x3b3544, 1.05);
+  const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x64748b, 1.25);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight(0xffcb8c, 1.85);
+  const sunLight = new THREE.DirectionalLight(0xfff7e6, 2.05);
   sunLight.position.set(42, 46, -24);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(1024, 1024);
@@ -1381,12 +1381,12 @@
     const ctx = c.getContext('2d');
     const g = ctx.createLinearGradient(0, 0, 0, 128);
     if (!isNight) {
-      g.addColorStop(0, '#1e40af');
-      g.addColorStop(0.32, '#9333ea');
-      g.addColorStop(0.48, '#fb923c');
-      g.addColorStop(0.54, '#fef08a');
-      g.addColorStop(0.60, '#451a03');
-      g.addColorStop(1, '#090d16');
+      g.addColorStop(0, '#60a5fa');
+      g.addColorStop(0.32, '#cbd5e1');
+      g.addColorStop(0.49, '#f8fafc');
+      g.addColorStop(0.54, '#e2e8f0');
+      g.addColorStop(0.60, '#64748b');
+      g.addColorStop(1, '#1e293b');
     } else {
       g.addColorStop(0, '#020617');
       g.addColorStop(0.38, '#0c1a3d');
@@ -1489,16 +1489,21 @@
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#2d4a26'; ctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 4500; i++) {
+    const wg = ctx.createLinearGradient(0, 0, 256, 256);
+    wg.addColorStop(0, '#7c94a8');
+    wg.addColorStop(0.5, '#9cb0c2');
+    wg.addColorStop(1, '#688299');
+    ctx.fillStyle = wg; ctx.fillRect(0, 0, 256, 256);
+    // Crisp rippling water highlights
+    for (let i = 0; i < 650; i++) {
       const x = Math.random() * 256, y = Math.random() * 256;
-      const g = 62 + Math.floor(Math.random() * 52);
-      ctx.fillStyle = `rgb(${Math.floor(g * 0.65)}, ${g}, ${Math.floor(g * 0.4)})`;
-      ctx.fillRect(x, y, 3, 3);
+      const w = 10 + Math.random() * 24;
+      ctx.fillStyle = Math.random() > 0.45 ? 'rgba(255,255,255,0.22)' : 'rgba(51,65,85,0.16)';
+      ctx.fillRect(x, y, w, 2);
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(4, 3);
+    tex.repeat.set(6, 3);
     return tex;
   }
 
@@ -1592,18 +1597,18 @@
   const beamTex = createHeadlightBeamTex();
 
   // Materials
-  const matAsphalt = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.62, metalness: 0.16 });
-  const matGrass = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 });
-  const matCarbon = new THREE.MeshStandardMaterial({ color: 0x161922, roughness: 0.38, metalness: 0.55 });
-  const matGuardrail = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.34, metalness: 0.8 });
-  const matLampPole = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.72 });
+  const matAsphalt = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.54, metalness: 0.14 });
+  const matGrass = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.22, metalness: 0.62 });
+  const matCarbon = new THREE.MeshStandardMaterial({ color: 0x161922, roughness: 0.36, metalness: 0.58 });
+  const matGuardrail = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.58, metalness: 0.35 });
+  const matLampPole = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.42, metalness: 0.72 });
   const matLampBulb = new THREE.MeshBasicMaterial({ color: 0xffd578 });
   const matTire = new THREE.MeshStandardMaterial({ color: 0x12151c, roughness: 0.86 });
-  const matAlloy = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, metalness: 0.94 });
-  const matCaliper = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.32, metalness: 0.55 });
-  const matChrome = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.12, metalness: 0.98 });
-  const matGlass = new THREE.MeshPhysicalMaterial({ color: 0x0b1526, roughness: 0.08, metalness: 0.25, clearcoat: 1.0, transparent: true, opacity: 0.84 });
-  const matHill = new THREE.MeshStandardMaterial({ color: 0x3b3545, roughness: 1.0 });
+  const matAlloy = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.18, metalness: 0.96 });
+  const matCaliper = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.32, metalness: 0.55 });
+  const matChrome = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.1, metalness: 0.98 });
+  const matGlass = new THREE.MeshPhysicalMaterial({ color: 0x0b1526, roughness: 0.06, metalness: 0.28, clearcoat: 1.0, transparent: true, opacity: 0.86 });
+  const matHill = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.95 });
   const matTrunk = new THREE.MeshStandardMaterial({ color: 0x5c3d28, roughness: 0.94 });
   const matFoliage = new THREE.MeshStandardMaterial({ color: 0x266b3a, roughness: 0.85 });
   const matBougainvillea = new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.75 });
@@ -1627,9 +1632,9 @@
   // 6. HYDERABAD GOLDEN-DUSK / NIGHT SKY DOME & STARS
   // ============================================================
   const skyUniforms = {
-    topColor: { value: new THREE.Color(0x1e3a8a) },
-    midColor: { value: new THREE.Color(0x9d174d) },
-    bottomColor: { value: new THREE.Color(0xfb923c) },
+    topColor: { value: new THREE.Color(0x64748b) },
+    midColor: { value: new THREE.Color(0xcbd5e1) },
+    bottomColor: { value: new THREE.Color(0xf8fafc) },
     sunDir: { value: new THREE.Vector3(0.32, 0.24, -0.92).normalize() },
     nightMix: { value: 0.0 }
   };
@@ -1757,14 +1762,14 @@
     root.add(body);
 
     const paintMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe11d48, // glossy metallic Burnout crimson-magenta
-      metalness: 0.86,
-      roughness: 0.13,
+      color: 0x1d4ed8, // deep metallic cobalt-blue (Asphalt 9 / Burnout style)
+      metalness: 0.88,
+      roughness: 0.12,
       clearcoat: 1.0,
       clearcoatRoughness: 0.03,
-      envMapIntensity: 1.75
+      envMapIntensity: 1.9
     });
-    const stripeMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.2 });
+    const stripeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.82, roughness: 0.22 });
 
     const contactShadow = new THREE.Mesh(
       new THREE.PlaneGeometry(2.9, 5.5),
@@ -2264,11 +2269,11 @@
     new THREE.MeshBasicMaterial({ color: 0xf59e0b })
   ];
   const debrisMats = [
-    new THREE.MeshStandardMaterial({ color: 0xe11d48, metalness: 0.7, roughness: 0.25 }),
-    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.6, roughness: 0.3 }),
-    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
+    new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.78, roughness: 0.2 }), // cobalt blue paint shards
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.55, roughness: 0.4 }), // dark metal shards
+    new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.72, roughness: 0.25 })  // crimson shards
   ];
-  const smokeBaseMat = new THREE.MeshBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.55, depthWrite: false });
+  const smokeBaseMat = new THREE.MeshBasicMaterial({ color: 0xe7e5e4, transparent: true, opacity: 0.58, depthWrite: false });
 
   function makeP(kind) {
     const mesh = kind === 'spark'
@@ -2375,7 +2380,7 @@
 
   function setNightMode(night) {
     state.isNight = night;
-    dom.lblDayNight.textContent = night ? 'NIGHT' : 'DUSK';
+    dom.lblDayNight.textContent = night ? 'NIGHT' : 'DAY';
     dom.optDay.classList.toggle('selected', !night);
     dom.optNight.classList.toggle('selected', night);
     document.body.classList.toggle('night-mode', night);
@@ -2538,11 +2543,11 @@
   // ============================================================
   // 14. UPDATE LOOP (ENV, PHYSICS, POWERS, TRAFFIC, CAMERA)
   // ============================================================
-  const colTopDay = new THREE.Color(0x1e3a8a), colTopNight = new THREE.Color(0x020617);
-  const colMidDay = new THREE.Color(0x9d174d), colMidNight = new THREE.Color(0x0f172a);
-  const colBotDay = new THREE.Color(0xfb923c), colBotNight = new THREE.Color(0x172554);
-  const colHemiDay = new THREE.Color(0xffe1b8), colHemiNight = new THREE.Color(0x334c80);
-  const colSunDay = new THREE.Color(0xffcb8c), colSunNight = new THREE.Color(0x8cb4f5);
+  const colTopDay = new THREE.Color(0x64748b), colTopNight = new THREE.Color(0x020617);
+  const colMidDay = new THREE.Color(0xcbd5e1), colMidNight = new THREE.Color(0x0f172a);
+  const colBotDay = new THREE.Color(0xf8fafc), colBotNight = new THREE.Color(0x172554);
+  const colHemiDay = new THREE.Color(0xf8fafc), colHemiNight = new THREE.Color(0x334c80);
+  const colSunDay = new THREE.Color(0xfff7e6), colSunNight = new THREE.Color(0x8cb4f5);
 
   function updateEnvironment(dt) {
     state.nightFactor += ((state.isNight ? 1 : 0) - state.nightFactor) * Math.min(1, dt * 2.4);
