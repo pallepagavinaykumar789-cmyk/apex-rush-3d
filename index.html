@@ -34,6 +34,7 @@
     display: block;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     touch-action: none;
   }
 
@@ -719,13 +720,24 @@
   }
 
   /* Compact adjustments for short landscape phones */
-  @media (max-height: 430px) {
-    .steer-btn { width: 66px; height: 66px; }
-    .pedal-gas { height: 108px; width: 56px; }
-    .pedal-brake { height: 80px; width: 66px; }
-    #steeringWheelWrap, #steeringWheelGraphic { width: 116px; height: 116px; }
-    #gaugeHud, .gauge-card, #rpmSvg { width: 176px; height: 92px; }
-    #speedValue { font-size: 32px; }
+  @media (max-height: 480px) {
+    #topHud { top: max(4px, env(safe-area-inset-top)); gap: 5px; }
+    .stat-pill { padding: 3px 8px; border-radius: 8px; }
+    .stat-val { font-size: 13px; }
+    .stat-label { font-size: 9px; }
+    .icon-btn { height: 30px; min-width: 30px; padding: 0 7px; font-size: 10px; border-radius: 8px; }
+    .icon-btn svg { width: 15px; height: 15px; }
+    .steer-btn { width: 62px; height: 62px; border-radius: 16px; }
+    .steer-btn svg { width: 28px; height: 28px; }
+    .pedal-gas { height: 96px; width: 52px; }
+    .pedal-brake { height: 72px; width: 60px; }
+    #steeringWheelWrap, #steeringWheelGraphic { width: 108px; height: 108px; }
+    #gaugeHud, .gauge-card { width: 164px; height: 54px; border-radius: 16px 16px 10px 10px; }
+    #rpmSvg { width: 164px; height: 54px; }
+    .gauge-readout { bottom: 5px; gap: 8px; padding: 0 12px; }
+    #speedValue { font-size: 26px; }
+    .speed-unit { font-size: 8px; margin-top: 1px; }
+    #gearValue { width: 26px; height: 28px; font-size: 16px; margin-bottom: 2px; border-radius: 7px; }
   }
 </style>
 </head>
@@ -766,6 +778,9 @@
     </button>
     <button class="icon-btn" id="btnMute" title="Mute / Unmute">
       <svg id="iconMute" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    </button>
+    <button class="icon-btn" id="btnFullscreen" title="Fullscreen">
+      <svg id="iconFullscreen" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
     </button>
     <button class="icon-btn" id="btnPause" title="Pause & Settings">
       <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
@@ -1005,6 +1020,8 @@
     btnReset: document.getElementById('btnReset'),
     btnMute: document.getElementById('btnMute'),
     iconMute: document.getElementById('iconMute'),
+    btnFullscreen: document.getElementById('btnFullscreen'),
+    iconFullscreen: document.getElementById('iconFullscreen'),
     btnPause: document.getElementById('btnPause'),
     btnSteerLeft: document.getElementById('btnSteerLeft'),
     btnSteerRight: document.getElementById('btnSteerRight'),
@@ -2575,11 +2592,47 @@
   dom.steeringWheelWrap.addEventListener('pointerup', releaseWheel);
   dom.steeringWheelWrap.addEventListener('pointercancel', releaseWheel);
 
+  function updateFullscreenIcon() {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    dom.iconFullscreen.innerHTML = isFs
+      ? '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>'
+      : '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+  }
+
+  function enterFullscreen() {
+    try {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        enterFullscreen();
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener('fullscreenchange', updateFullscreenIcon);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+
   // Top HUD buttons
   dom.btnDrive.addEventListener('click', () => {
     audio.init();
+    enterFullscreen();
     restartGame();
   });
+  dom.btnFullscreen.addEventListener('click', toggleFullscreen);
   dom.btnDayNight.addEventListener('click', () => setNightMode(!state.isNight));
   dom.btnCamera.addEventListener('click', cycleCamera);
   dom.btnReset.addEventListener('click', recenterPlayer);
@@ -2603,6 +2656,7 @@
     if (e.code === 'KeyC') cycleCamera();
     if (e.code === 'KeyN') setNightMode(!state.isNight);
     if (e.code === 'KeyM') toggleMute();
+    if (e.code === 'KeyF') toggleFullscreen();
     if (e.code === 'KeyR' && state.mode === 'playing') recenterPlayer();
     if (e.code === 'KeyP' || e.code === 'Escape') setPaused(state.mode !== 'paused');
   });
@@ -2614,11 +2668,18 @@
     if (e.code === 'ArrowDown' || e.code === 'KeyS' || e.code === 'Space') state.keyBrake = false;
   });
 
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
-  });
+  function handleResize() {
+    const w = dom.canvas.clientWidth || window.innerWidth;
+    const h = dom.canvas.clientHeight || window.innerHeight;
+    if (w > 0 && h > 0) {
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+  }
+  window.addEventListener('resize', handleResize);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', handleResize);
+  window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
 
   // ============================================================
   // 14. PHYSICS, TRAFFIC AI, COLLISIONS & CAMERA
@@ -3041,13 +3102,13 @@
     }
 
     if (state.cameraMode === 0) {
-      // Dynamic Chase (Far)
-      camTargetPos.set(state.px + state.vx * 0.09, 3.35 + speedRatio * 0.25, state.pz + 7.5 + speedRatio * 1.15);
-      camLookAt.set(state.px + state.vx * 0.04, 0.35, state.pz - 11);
+      // Dynamic Chase (Far) — car cleanly framed above bottom speedometer on all aspect ratios
+      camTargetPos.set(state.px + state.vx * 0.09, 2.95 + speedRatio * 0.25, state.pz + 9.2 + speedRatio * 1.15);
+      camLookAt.set(state.px + state.vx * 0.04, -0.35, state.pz - 11);
     } else if (state.cameraMode === 1) {
       // Low Action Chase (Close)
-      camTargetPos.set(state.px + state.vx * 0.06, 2.25, state.pz + 5.75 + speedRatio * 0.6);
-      camLookAt.set(state.px, 0.42, state.pz - 10);
+      camTargetPos.set(state.px + state.vx * 0.06, 2.15, state.pz + 7.2 + speedRatio * 0.65);
+      camLookAt.set(state.px, -0.1, state.pz - 10);
     } else {
       // Hood / Bonnet View
       camTargetPos.set(state.px, 1.16, state.pz - 0.55);
